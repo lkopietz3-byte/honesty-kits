@@ -3,8 +3,8 @@
 //
 //   node tools/build.mjs && node tools/serve.mjs [port]      (default port 8080)
 //
-// The page is also served under /honesty-kits/, the path it has on GitHub Pages,
-// so absolute links behave the same here as on the live site.
+// Serves at / (matching https://honestykits.com/) and also under /honesty-kits/
+// so legacy GitHub Pages paths resolve locally too.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';

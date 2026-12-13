@@ -1004,7 +1004,9 @@ function renderFoot() {
   $('foot').replaceChildren(
     el('span', { className: 'install' }, el('code', { textContent: cmd }), copy),
     el('span', { className: 'foot-links' },
-      el('a', { href: `${kitDocs(kit)}#readme`, target: '_blank', rel: 'noopener', textContent: 'Docs' }), npm));
+      el('a', { href: `${kitDocs(kit)}#readme`, target: '_blank', rel: 'noopener', textContent: 'Docs' }),
+      npm,
+      el('a', { href: 'mailto:hello@honestykits.com', textContent: 'Contact' })));
 }
 
 function openAgent() {

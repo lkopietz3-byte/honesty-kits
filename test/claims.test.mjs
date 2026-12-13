@@ -27,7 +27,10 @@ const EXAMPLES = KITS.reduce((n, k) => n + k.presets.length, 0);
 
 function findMcpDir() {
   const candidates = [process.env.HONESTY_MCP_DIR, path.join(root, '../honesty-mcp'), path.join(homedir(), 'honesty-mcp')].filter(Boolean);
-  return candidates.find((dir) => existsSync(path.join(dir, 'src/server.ts')) && existsSync(path.join(dir, 'package.json')));
+  return candidates.find((dir) =>
+    existsSync(path.join(dir, 'src/server.ts'))
+    && existsSync(path.join(dir, 'src/lib/codeExec.ts'))
+    && existsSync(path.join(dir, 'package.json')));
 }
 const MCP_DIR = findMcpDir();
 const mcpSkip = MCP_DIR ? false : 'honesty-mcp source not found (set HONESTY_MCP_DIR); NOT_RUN';
@@ -253,7 +256,7 @@ test('the README lists every kit once, under its group, linked to the playground
   const seen = [];
   for (const [i, h] of headings.slice(0, GROUPS.length).entries()) {
     const section = readme.slice(h.at, headings[i + 1]?.at ?? readme.length);
-    const rows = [...section.matchAll(/^\| \[([a-z-]+)\]\(https:\/\/github\.com\/[^/)]+\/([a-z-]+)\) \|.*\[playground\]\(https:\/\/lkopietz3-byte\.github\.io\/honesty-kits\/#([a-z-]+)\) \|$/gm)];
+    const rows = [...section.matchAll(/^\| \[([a-z-]+)\]\(https:\/\/github\.com\/[^/)]+\/([a-z-]+)\) \|.*\[playground\]\(https:\/\/honestykits\.com\/#([a-z-]+)\) \|$/gm)];
     for (const [, label, repo, anchor] of rows) {
       assert.ok(label === repo && repo === anchor, `README row ${label} links to its own repo and playground anchor`);
       seen.push(label);

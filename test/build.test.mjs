@@ -18,9 +18,23 @@ test('the page loads nothing from other origins', () => {
   for (const rule of ["default-src 'none'", "script-src 'self'", "font-src 'self'", "connect-src 'none'", "form-action 'none'"]) {
     assert.ok(csp.includes(rule), `CSP has ${rule}`);
   }
-  assert.ok(!/https?:\/\/(?!lkopietz3-byte\.github\.io|schema\.org|www\.npmjs\.com|github\.com|opensource\.org|registry)[^"'\s)]*\.(js|mjs|css|woff2?)/.test(html), 'no third-party script, style or font URLs');
+  assert.ok(!/https?:\/\/(?!honestykits\.com|schema\.org|www\.npmjs\.com|github\.com|opensource\.org|registry)[^"'\s)]*\.(js|mjs|css|woff2?)/.test(html), 'no third-party script, style or font URLs');
   assert.ok(!html.includes('fonts.googleapis.com') && !html.includes('fonts.gstatic.com'), 'fonts are local');
   assert.ok(!html.includes('name="kit-base"'), 'the shell has no unused kit-base metadata');
+  assert.match(html, /<link rel="canonical" href="https:\/\/honestykits\.com\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/honestykits\.com\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/honestykits\.com\/og\.png">/);
+  assert.match(readFileSync(new URL('robots.txt', dist), 'utf8'), /Sitemap: https:\/\/honestykits\.com\/sitemap\.xml/);
+  assert.match(readFileSync(new URL('sitemap.xml', dist), 'utf8'), /<loc>https:\/\/honestykits\.com\/<\/loc>/);
+  assert.match(readFileSync(new URL('llms.txt', dist), 'utf8'), /https:\/\/honestykits\.com\//);
+  assert.match(readFileSync(new URL('.well-known/security.txt', dist), 'utf8'), /security@honestykits\.com/);
+  const vercel = JSON.parse(readFileSync(new URL('vercel.json', root), 'utf8'));
+  assert.equal(vercel.buildCommand, 'node tools/build.mjs');
+  assert.equal(vercel.outputDirectory, 'dist');
+  const vercelCsp = vercel.headers[0].headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+  for (const rule of ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
+    assert.ok(vercelCsp.includes(rule), `vercel.json CSP has ${rule}`);
+  }
 });
 
 test('every kit is served at the tested version with a complete import graph', () => {

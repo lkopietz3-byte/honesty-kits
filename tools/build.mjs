@@ -1,4 +1,4 @@
-// Builds dist/ for a static host (GitHub Pages): wraps src/page.html in a full
+// Builds dist/ for a static host (honestykits.com): wraps src/page.html in a full
 // HTML document and copies the modules next to it. No bundler, no deps.
 //
 // The live site serves everything itself, so it makes no third-party requests:
@@ -10,7 +10,7 @@
 //   nothing anywhere (connect-src 'none', form-action 'none').
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { KITS } from '../demos.mjs';
+import { GROUPS, KITS } from '../demos.mjs';
 
 const root = new URL('../', import.meta.url);
 // HONESTY_KITS_OUT (an absolute path) lets a test build somewhere other than dist/.
@@ -61,7 +61,7 @@ const split = page.indexOf('</style>') + '</style>'.length;
 if (split < '</style>'.length) throw new Error('src/page.html has no </style>');
 const headPart = page.slice(0, split);
 const bodyPart = page.slice(split);
-const site = 'https://lkopietz3-byte.github.io/honesty-kits/';
+const site = 'https://honestykits.com/';
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -85,14 +85,17 @@ ${fontPreload}
 ${preload}
 <meta property="og:title" content="Can your AI back that up? Honesty Kits">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://lkopietz3-byte.github.io/honesty-kits/">
-<meta property="og:image" content="https://lkopietz3-byte.github.io/honesty-kits/og.png">
+<meta property="og:url" content="https://honestykits.com/">
+<meta property="og:image" content="https://honestykits.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An AI answer checked against its source: the total is in the source, the 45-day payment term is not.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can your AI back that up? Honesty Kits">
+<meta name="twitter:description" content="Catch the numbers, citations and accuracy claims your AI can't back up. Free, open-source checks that run in your browser.">
+<meta name="twitter:image" content="https://honestykits.com/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="canonical" href="https://lkopietz3-byte.github.io/honesty-kits/">
+<link rel="canonical" href="https://honestykits.com/">
 <script type="application/ld+json">${jsonLd}</script>
 <style>${fontCss}</style>
 ${headPart}
@@ -107,7 +110,28 @@ ${bodyPart}
 writeFileSync(new URL('index.html', out), html);
 for (const file of ['app.mjs', 'demos.mjs', 'viz.mjs']) copyFileSync(new URL(file, root), new URL(file, out));
 for (const file of ['og.png', 'favicon.svg']) copyFileSync(new URL(`static/${file}`, root), new URL(file, out));
+mkdirSync(new URL('.well-known/', out), { recursive: true });
+copyFileSync(new URL('static/.well-known/security.txt', root), new URL('.well-known/security.txt', out));
 writeFileSync(new URL('.nojekyll', out), '');
-// No robots.txt: crawlers only read it at the domain root, not under a project path.
+writeFileSync(new URL('robots.txt', out), `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
 writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}</loc></url>\n</urlset>\n`);
-console.log(`built dist/ (index.html, app.mjs, demos.mjs, viz.mjs, ${KITS.length} kits, fonts)`);
+const llmsLines = [
+  '# Honesty Kits',
+  '',
+  `> Small, dependency-free TypeScript checks for the claims an AI product makes. Try all ${KITS.length} kits in your browser at ${site} with zero network calls.`,
+  '',
+  `Live playground: ${site}`,
+  'Source repository: https://github.com/lkopietz3-byte/honesty-kits',
+  'MCP server: https://www.npmjs.com/package/honesty-mcp',
+  '',
+  ...GROUPS.flatMap((group) => [
+    `## ${group}`,
+    ...KITS.filter((kit) => kit.group === group).map((kit) => `- [${kit.id}@${kit.version}](${site}#${kit.id}): ${kit.question} Limit: ${kit.limit}`),
+    '',
+  ]),
+  'Contact: hello@honestykits.com',
+  'Security: security@honestykits.com',
+  '',
+];
+writeFileSync(new URL('llms.txt', out), llmsLines.join('\n'));
+console.log(`built dist/ (index.html, app.mjs, demos.mjs, viz.mjs, ${KITS.length} kits, fonts, robots.txt, sitemap.xml, llms.txt, security.txt)`);

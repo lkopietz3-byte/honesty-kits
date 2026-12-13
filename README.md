@@ -2,9 +2,9 @@
 
 Catch the numbers, citations and accuracy claims your AI can't back up. Small, dependency-free TypeScript checks for the claims your AI product makes.
 
-[![The playground: a number the AI made up is caught and fixed, Citations shows a contradiction that still passes its word-overlap check, and the same check comes out as CI code](docs/demo.gif)](https://lkopietz3-byte.github.io/honesty-kits/)
+[![The playground: a number the AI made up is caught and fixed, Citations shows a contradiction that still passes its word-overlap check, and the same check comes out as CI code](docs/demo.gif)](https://honestykits.com/)
 
-**[Try every kit in your browser →](https://lkopietz3-byte.github.io/honesty-kits/)**
+**[Try every kit in your browser →](https://honestykits.com/)**
 Pick a check, try an example or paste your own text, and see the verdict, the findings, suggested fixes where available, the check’s limits, and code you can use in CI. The page runs the published npm builds in your browser. It serves those files itself and makes no third-party requests, and its Content-Security-Policy tells the browser to block requests to any other site.
 
 ## How well they work
@@ -25,41 +25,41 @@ There are 15 kits, each its own npm package, MIT licensed, with zero runtime dep
 
 | Kit | What it checks | Try it |
 | --- | --- | --- |
-| [grounding-kit](https://github.com/lkopietz3-byte/grounding-kit) | Does each sentence carry a citation that points at matching evidence? Flags missing citations, unknown source IDs and too little word overlap. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#grounding-kit) |
-| [provenance-kit](https://github.com/lkopietz3-byte/provenance-kit) | Does the copy use stronger words than its source label allows, such as "independently verified" or "guaranteed"? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#provenance-kit) |
-| [number-trace-kit](https://github.com/lkopietz3-byte/number-trace-kit) | Does every number in an AI answer appear in the evidence it was given, and do the rows add up to the printed total? Numbers written as words are not read. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#number-trace-kit) |
-| [corroboration-kit](https://github.com/lkopietz3-byte/corroboration-kit) | Do the sources you list support or contradict the claim, and how strongly? It uses your labels and never opens the sources. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#corroboration-kit) |
+| [grounding-kit](https://github.com/lkopietz3-byte/grounding-kit) | Does each sentence carry a citation that points at matching evidence? Flags missing citations, unknown source IDs and too little word overlap. | [playground](https://honestykits.com/#grounding-kit) |
+| [provenance-kit](https://github.com/lkopietz3-byte/provenance-kit) | Does the copy use stronger words than its source label allows, such as "independently verified" or "guaranteed"? | [playground](https://honestykits.com/#provenance-kit) |
+| [number-trace-kit](https://github.com/lkopietz3-byte/number-trace-kit) | Does every number in an AI answer appear in the evidence it was given, and do the rows add up to the printed total? Numbers written as words are not read. | [playground](https://honestykits.com/#number-trace-kit) |
+| [corroboration-kit](https://github.com/lkopietz3-byte/corroboration-kit) | Do the sources you list support or contradict the claim, and how strongly? It uses your labels and never opens the sources. | [playground](https://honestykits.com/#corroboration-kit) |
 
 ### Keep public claims honest
 
 | Kit | What it checks | Try it |
 | --- | --- | --- |
-| [claims-registry-kit](https://github.com/lkopietz3-byte/claims-registry-kit) | Does each claim have an evidence reference and a recent review date? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#claims-registry-kit) |
-| [accuracy-claim-kit](https://github.com/lkopietz3-byte/accuracy-claim-kit) | Do the counts behind an accuracy or error-rate figure carry it? Shows the interval the counts allow and a statement the evidence supports. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#accuracy-claim-kit) |
-| [parity-kit](https://github.com/lkopietz3-byte/parity-kit) | Do the copies you supply match your source data? Did a review date move while the data stayed the same? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#parity-kit) |
-| [freshness-kit](https://github.com/lkopietz3-byte/freshness-kit) | How old is this information, and what should its "last reviewed" label say? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#freshness-kit) |
+| [claims-registry-kit](https://github.com/lkopietz3-byte/claims-registry-kit) | Does each claim have an evidence reference and a recent review date? | [playground](https://honestykits.com/#claims-registry-kit) |
+| [accuracy-claim-kit](https://github.com/lkopietz3-byte/accuracy-claim-kit) | Do the counts behind an accuracy or error-rate figure carry it? Shows the interval the counts allow and a statement the evidence supports. | [playground](https://honestykits.com/#accuracy-claim-kit) |
+| [parity-kit](https://github.com/lkopietz3-byte/parity-kit) | Do the copies you supply match your source data? Did a review date move while the data stayed the same? | [playground](https://honestykits.com/#parity-kit) |
+| [freshness-kit](https://github.com/lkopietz3-byte/freshness-kit) | How old is this information, and what should its "last reviewed" label say? | [playground](https://honestykits.com/#freshness-kit) |
 
 ### Test ranking and decision code
 
 | Kit | What it checks | Try it |
 | --- | --- | --- |
-| [payout-invariance-kit](https://github.com/lkopietz3-byte/payout-invariance-kit) | Would your rankings change if a partner paid you more? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#payout-invariance-kit) |
-| [mutation-invariance-kit](https://github.com/lkopietz3-byte/mutation-invariance-kit) | Does a decision change when a field it should ignore (zip code, say) changes? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#mutation-invariance-kit) |
-| [advice-ledger-kit](https://github.com/lkopietz3-byte/advice-ledger-kit) | After someone followed a recommendation, did the problem actually get better? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#advice-ledger-kit) |
+| [payout-invariance-kit](https://github.com/lkopietz3-byte/payout-invariance-kit) | Would your rankings change if a partner paid you more? | [playground](https://honestykits.com/#payout-invariance-kit) |
+| [mutation-invariance-kit](https://github.com/lkopietz3-byte/mutation-invariance-kit) | Does a decision change when a field it should ignore (zip code, say) changes? | [playground](https://honestykits.com/#mutation-invariance-kit) |
+| [advice-ledger-kit](https://github.com/lkopietz3-byte/advice-ledger-kit) | After someone followed a recommendation, did the problem actually get better? | [playground](https://honestykits.com/#advice-ledger-kit) |
 
 ### Trust, agents and records
 
 | Kit | What it checks | Try it |
 | --- | --- | --- |
-| [trust-core](https://github.com/lkopietz3-byte/trust-core) | Do anonymous reviews come from very few types of sources, or do they show unusually uniform praise? The kit can also weigh reviews using what you know about the reviewers. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#trust-core) |
-| [agent-receipt-kit](https://github.com/lkopietz3-byte/agent-receipt-kit) | Do the actions the agent reported fit its permissions? Do its claims match what you observed? | [playground](https://lkopietz3-byte.github.io/honesty-kits/#agent-receipt-kit) |
-| [audit-chain-kit](https://github.com/lkopietz3-byte/audit-chain-kit) | Do the log entries still match the fingerprints saved when they were written? Deleted entries show up only if you keep a copy of the last entry. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#audit-chain-kit) |
+| [trust-core](https://github.com/lkopietz3-byte/trust-core) | Do anonymous reviews come from very few types of sources, or do they show unusually uniform praise? The kit can also weigh reviews using what you know about the reviewers. | [playground](https://honestykits.com/#trust-core) |
+| [agent-receipt-kit](https://github.com/lkopietz3-byte/agent-receipt-kit) | Do the actions the agent reported fit its permissions? Do its claims match what you observed? | [playground](https://honestykits.com/#agent-receipt-kit) |
+| [audit-chain-kit](https://github.com/lkopietz3-byte/audit-chain-kit) | Do the log entries still match the fingerprints saved when they were written? Deleted entries show up only if you keep a copy of the last entry. | [playground](https://honestykits.com/#audit-chain-kit) |
 
 ### Control AI spend
 
 | Kit | What it checks | Try it |
 | --- | --- | --- |
-| [cost-governor-kit](https://github.com/lkopietz3-byte/cost-governor-kit) | Will the next model call push you over budget? Cache-aware pricing and a pre-call ceiling. | [playground](https://lkopietz3-byte.github.io/honesty-kits/#cost-governor-kit) |
+| [cost-governor-kit](https://github.com/lkopietz3-byte/cost-governor-kit) | Will the next model call push you over budget? Cache-aware pricing and a pre-call ceiling. | [playground](https://honestykits.com/#cost-governor-kit) |
 
 ## Use them from your AI coding agent
 
@@ -69,7 +69,7 @@ There are 15 kits, each its own npm package, MIT licensed, with zero runtime dep
 claude mcp add honesty-mcp -- npx -y honesty-mcp
 ```
 
-[Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=honesty-mcp&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22honesty-mcp%22%5D%7D) · [Cursor and other clients](https://lkopietz3-byte.github.io/honesty-kits/#add-to-agent)
+[Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=honesty-mcp&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22honesty-mcp%22%5D%7D) · [Cursor and other clients](https://honestykits.com/#add-to-agent)
 
 ## How they behave
 
@@ -94,5 +94,7 @@ node tools/build.mjs && npm run serve    # builds dist/, then serves it at http:
 `node tools/rendered-check.mjs --playwright-root <path to playwright> --axe <path to axe-core>` loads the built page in a real browser at phone, tablet and desktop widths (light and dark) and checks every example, requests to other origins, focus, tap size and accessibility; it needs Playwright and axe-core installed somewhere and prints NOT_RUN without them.
 
 `node tools/demo-gif.mjs --playwright-root <path to playwright>` re-records `docs/demo.gif` (pass `--url` to record a local build), and `node tools/og.mjs` renders the social card from `tools/og-card.html`.
+
+Contact: [hello@honestykits.com](mailto:hello@honestykits.com). Security reports: [security@honestykits.com](mailto:security@honestykits.com).
 
 MIT licensed.

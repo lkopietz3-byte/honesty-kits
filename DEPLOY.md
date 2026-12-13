@@ -2,7 +2,7 @@
 
 ## Deploy equals merge to main
 
-The live site is https://lkopietz3-byte.github.io/honesty-kits/. It is built and published by `.github/workflows/pages.yml` on every push to `main` (and on a manual run of that workflow). There is no other deploy path. Treat a merge to `main` as a deploy. Only a maintainer merges to `main`.
+The canonical live site is https://honestykits.com/. Vercel builds it at the domain root from `vercel.json` (`node tools/build.mjs` -> `dist/`) with the same strict Content-Security-Policy and security headers, and `.github/workflows/pages.yml` runs the same build and verification pipeline on pushes to `main`. Treat a merge to `main` as a deploy. Only a maintainer merges to `main`.
 
 ## What is tested before it ships
 
@@ -22,15 +22,15 @@ What is not tested in CI: how the page looks and behaves in a real browser (layo
 A green run, a stale preview and an `npm test` on your laptop are not proof that the live site is the revision you tested. After a deploy:
 
 1. Note the merge commit and its time (`git log -1 --format='%H %cI' origin/main`).
-2. Check the live response is fresh: `curl -sI https://lkopietz3-byte.github.io/honesty-kits/` should show `HTTP/2 200` and a `last-modified` time just after the workflow finished. A matching time is consistent with the deploy but does not prove it.
+2. Check the live response is fresh: `curl -sI https://honestykits.com/` should show `HTTP/2 200` and a `last-modified` or fresh cache timestamp after the deploy finished. A matching time is consistent with the deploy but does not prove it.
 3. Compare content. Build that exact commit and compare file hashes with what the site serves:
 
 ```bash
 git checkout <merge commit> && npm ci && node tools/build.mjs
 v=$(node -p "require('./package.json').devDependencies['grounding-kit']")   # the pinned version, whatever it is today
-for f in index.html app.mjs demos.mjs viz.mjs sitemap.xml kits/grounding-kit@$v/index.js; do
+for f in index.html app.mjs demos.mjs viz.mjs robots.txt sitemap.xml llms.txt .well-known/security.txt kits/grounding-kit@$v/index.js; do
   a=$(shasum -a 256 dist/$f | cut -d' ' -f1)
-  b=$(curl -s "https://lkopietz3-byte.github.io/honesty-kits/$f" | shasum -a 256 | cut -d' ' -f1)
+  b=$(curl -s "https://honestykits.com/$f" | shasum -a 256 | cut -d' ' -f1)
   [ "$a" = "$b" ] && echo "same  $f" || echo "DIFF  $f"
 done
 ```
