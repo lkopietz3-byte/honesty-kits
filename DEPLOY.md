@@ -24,12 +24,13 @@ What is not tested in CI: how the page looks and behaves in a real browser (layo
 
 A green run, a stale preview and an `npm test` on your laptop are not proof that the live site is the revision you tested. After a deploy:
 
-1. Note the merge commit and its time (`git log -1 --format='%H %cI' origin/main`).
-2. Check the live response is fresh: `curl -sI https://honestykits.com/` should show `HTTP/2 200` and a `last-modified` or fresh cache timestamp after the deploy finished. A matching time is consistent with the deploy but does not prove it.
-3. Compare content. Build that exact commit and compare file hashes with what the site serves:
+1. Note the exact commit SHA deployed to `honestykits.com` (printed by `~/bin/vercel-safe-deploy` and recorded as the last field in `~/.vercel-deploy-log` for `honesty-kits`; for the GitHub Pages mirror, use `git rev-parse origin/main`).
+2. Check the live response is fresh: `curl -sI https://honestykits.com/` should show `HTTP/2 200` and a fresh cache/deployment header after the deploy finished. A matching time is consistent with the deploy but does not prove it.
+3. Compare content. Build that exact deployed commit SHA and compare file hashes with what `honestykits.com` serves:
 
 ```bash
-git checkout <merge commit> && npm ci && node tools/build.mjs
+DEPLOYED_SHA=$(awk '$2 == "honesty-kits" { sha = $NF } END { print sha }' ~/.vercel-deploy-log)
+git checkout "$DEPLOYED_SHA" && npm ci && node tools/build.mjs
 v=$(node -p "require('./package.json').devDependencies['grounding-kit']")   # the pinned version, whatever it is today
 for f in index.html app.mjs demos.mjs viz.mjs robots.txt sitemap.xml llms.txt .well-known/security.txt kits/grounding-kit@$v/index.js; do
   a=$(shasum -a 256 dist/$f | cut -d' ' -f1)
@@ -55,4 +56,4 @@ Preparing a branch, running tests, and writing docs are fine.
 
 ## Rolling back
 
-Rolling back the canonical site (`https://honestykits.com/`) requires checking out the known-good commit and running an authorized `~/bin/vercel-safe-deploy --rollback` (or promoting the prior verified Vercel deployment), because `vercel.json` disables Git auto-deployments. Reverting on `main` (or re-running `pages.yml` on a known-good commit) updates the GitHub Pages mirror separately and needs the same maintainer approval. If a build gate fails before publishing, the previous site stays live.
+Rolling back the canonical site (`https://honestykits.com/`) requires a clean tracked branch pushed to `origin` (never a detached `HEAD`, which `~/bin/vercel-safe-deploy` refuses because upstream tracking is unverified): create or reset a rollback branch at the known-good commit (`git switch -c rollback/<date> <good-sha> && git push -u origin rollback/<date>`), then run an authorized `~/bin/vercel-safe-deploy --rollback` (or promote the prior verified Vercel deployment). Reverting on `main` (or re-running `pages.yml` on a known-good commit) updates the GitHub Pages mirror separately and needs the same maintainer approval. If a build gate fails before publishing, the previous site stays live.

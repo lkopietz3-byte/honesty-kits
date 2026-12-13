@@ -25,10 +25,11 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const KIT_IDS = KITS.map((k) => k.id);
 const EXAMPLES = KITS.reduce((n, k) => n + k.presets.length, 0);
 
-function findMcpDir() {
-  if (process.env.HONESTY_MCP_DIR) return process.env.HONESTY_MCP_DIR;
-  const candidates = [path.join(root, '../honesty-mcp'), path.join(homedir(), 'honesty-mcp')];
-  return candidates.find((dir) => existsSync(path.join(dir, 'src/server.ts')) && existsSync(path.join(dir, 'package.json')));
+export function findMcpDir(env = process.env, candidates = [path.join(root, '../honesty-mcp'), path.join(homedir(), 'honesty-mcp')]) {
+  if (env.HONESTY_MCP_DIR) return env.HONESTY_MCP_DIR;
+  const hasCheckout = (dir) => existsSync(path.join(dir, 'src/server.ts')) && existsSync(path.join(dir, 'package.json'));
+  const isCompatible = (dir) => hasCheckout(dir) && existsSync(path.join(dir, 'src/lib/codeExec.ts'));
+  return candidates.find(isCompatible) ?? candidates.find(hasCheckout);
 }
 const MCP_DIR = findMcpDir();
 const mcpSkip = MCP_DIR ? false : 'honesty-mcp source not found (set HONESTY_MCP_DIR); NOT_RUN';
@@ -210,6 +211,11 @@ export function countProblems(name, text, { prose = true } = {}) {
   if (prose) {
     for (const m of text.matchAll(SPELLED)) {
       if (!claims.some((c) => m.index >= c.at && m.index < c.end)) problems.push(`${name}: cannot place the number in "${text.slice(Math.max(0, m.index - 25), m.index + 30).replace(/\s+/g, ' ')}"`);
+    }
+  }
+  if (name === 'built llms.txt') {
+    for (const m of text.matchAll(/(?<![@.\w/-])\b(\d+)\s+([a-z][a-z-]*)\b/gi)) {
+      if (!claims.some((c) => m.index >= c.at && m.index < c.end)) problems.push(`${name}: cannot place the count in "${m[0]}"`);
     }
   }
   for (const c of claims) {
@@ -429,14 +435,20 @@ test('the wording checks catch what they are meant to catch', () => {
   assert.ok(countProblems('x', 'It is a thing, and there are ten of them.').length === 1, 'a pronoun count with no context is unplaced');
   assert.ok(countProblems('x', 'The page has seven ES modules.').length === 1, 'an ES module count is checked');
   assert.ok(countProblems('x', 'There are twelve of something.').length === 1, 'an unplaced spelled-out number fails');
+  assert.ok(countProblems('built llms.txt', 'The playground includes 999 checks.').length === 1, 'an unplaced digit count in llms.txt fails');
   assert.deepEqual(countProblems('x', `Try all ${KITS.length} kits and ${KITS.length + 1} packages and ${EXAMPLES} examples.`), []);
   const incompatible = mkdtempSync(path.join(tmpdir(), 'honesty-mcp-incompat-'));
+  const compatible = mkdtempSync(path.join(tmpdir(), 'honesty-mcp-compat-'));
   try {
     cpSync(path.join(root, 'package.json'), path.join(incompatible, 'package.json'));
-    execFileSync(process.execPath, ['-e', 'const fs=require("node:fs"),p=process.argv[1];fs.mkdirSync(p+"/src",{recursive:true});fs.writeFileSync(p+"/src/server.ts","// stub\\n");', incompatible]);
+    cpSync(path.join(root, 'package.json'), path.join(compatible, 'package.json'));
+    execFileSync(process.execPath, ['-e', 'const fs=require("node:fs"),[a,b]=process.argv.slice(1);fs.mkdirSync(a+"/src",{recursive:true});fs.writeFileSync(a+"/src/server.ts","// stub\\n");fs.mkdirSync(b+"/src/lib",{recursive:true});fs.writeFileSync(b+"/src/server.ts","// stub\\n");fs.writeFileSync(b+"/src/lib/codeExec.ts","export const isCodeExecEnabled=()=>false;\\n");', incompatible, compatible]);
     assert.throws(() => assertCompatibleMcpDir(incompatible), /Incompatible honesty-mcp source/);
+    assert.equal(findMcpDir({}, [incompatible, compatible]), compatible, 'auto-discovery prefers a compatible checkout');
+    assert.equal(findMcpDir({ HONESTY_MCP_DIR: incompatible }, [compatible]), incompatible, 'explicit HONESTY_MCP_DIR stays authoritative');
   } finally {
     rmSync(incompatible, { recursive: true, force: true });
+    rmSync(compatible, { recursive: true, force: true });
   }
 });
 
