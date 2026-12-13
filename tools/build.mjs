@@ -118,7 +118,7 @@ writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"
 const llmsLines = [
   '# Honesty Kits',
   '',
-  `> Small, dependency-free TypeScript checks for the claims an AI product makes. Try all ${KITS.length} kits in your browser at ${site} with zero network calls.`,
+  `> Small, dependency-free TypeScript checks for the claims an AI product makes. Try all ${KITS.length} kits in your browser at ${site} with no third-party network requests.`,
   '',
   `Live playground: ${site}`,
   'Source repository: https://github.com/lkopietz3-byte/honesty-kits',

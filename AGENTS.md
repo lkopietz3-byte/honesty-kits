@@ -1,10 +1,10 @@
 # Contributor notes for honesty-kits
 
-This repository is the front door for the honesty kits: a static playground (GitHub Pages) plus the tests that keep it honest. It is in a hardening-only state. New features need an issue and a maintainer's agreement first.
+This repository is the front door for the honesty kits: a static playground (`https://honestykits.com/` on Vercel, mirrored on GitHub Pages) plus the tests that keep it honest. It is in a hardening-only state. New features need an issue and a maintainer's agreement first.
 
 ## Releases and deploys
 
-A merge to `main` deploys the live site, so only a maintainer merges. Pushes, tags, `npm publish`, trusted-publishing runs, license text changes in this repo or any kit repo, and any outreach are maintainer decisions. Open a pull request from a branch and stop there. The full list is in `DEPLOY.md`.
+Only a maintainer deploys `honestykits.com` (via `~/bin/vercel-safe-deploy`) or merges to `main` (which deploys the GitHub Pages mirror). Pushes, tags, `npm publish`, trusted-publishing runs, license text changes in this repo or any kit repo, and any outreach are maintainer decisions. Open a pull request from a branch and stop there. The full list is in `DEPLOY.md`.
 
 ## The loop
 

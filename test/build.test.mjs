@@ -29,7 +29,8 @@ test('the page loads nothing from other origins', () => {
   assert.match(readFileSync(new URL('llms.txt', dist), 'utf8'), /https:\/\/honestykits\.com\//);
   assert.match(readFileSync(new URL('.well-known/security.txt', dist), 'utf8'), /security@honestykits\.com/);
   const vercel = JSON.parse(readFileSync(new URL('vercel.json', root), 'utf8'));
-  assert.equal(vercel.buildCommand, 'node tools/build.mjs');
+  assert.equal(vercel.installCommand, 'npm ci --no-audit');
+  assert.equal(vercel.buildCommand, 'npm audit signatures && npm test && node tools/build.mjs');
   assert.equal(vercel.outputDirectory, 'dist');
   const vercelCsp = vercel.headers[0].headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
   for (const rule of ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {

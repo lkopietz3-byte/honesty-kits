@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": false
   },
-  "buildCommand": "node tools/build.mjs",
+  "installCommand": "npm ci --no-audit",
+  "buildCommand": "npm audit signatures && npm test && node tools/build.mjs",
   "outputDirectory": "dist",
   "framework": null,
   "headers": [

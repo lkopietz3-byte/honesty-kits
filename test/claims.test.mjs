@@ -26,26 +26,44 @@ const KIT_IDS = KITS.map((k) => k.id);
 const EXAMPLES = KITS.reduce((n, k) => n + k.presets.length, 0);
 
 function findMcpDir() {
-  const candidates = [process.env.HONESTY_MCP_DIR, path.join(root, '../honesty-mcp'), path.join(homedir(), 'honesty-mcp')].filter(Boolean);
-  return candidates.find((dir) =>
-    existsSync(path.join(dir, 'src/server.ts'))
-    && existsSync(path.join(dir, 'src/lib/codeExec.ts'))
-    && existsSync(path.join(dir, 'package.json')));
+  if (process.env.HONESTY_MCP_DIR) return process.env.HONESTY_MCP_DIR;
+  const candidates = [path.join(root, '../honesty-mcp'), path.join(homedir(), 'honesty-mcp')];
+  return candidates.find((dir) => existsSync(path.join(dir, 'src/server.ts')) && existsSync(path.join(dir, 'package.json')));
 }
 const MCP_DIR = findMcpDir();
 const mcpSkip = MCP_DIR ? false : 'honesty-mcp source not found (set HONESTY_MCP_DIR); NOT_RUN';
+
+function assertCompatibleMcpDir(dir) {
+  assert.ok(
+    existsSync(path.join(dir, 'src/server.ts')) && existsSync(path.join(dir, 'package.json')),
+    `honesty-mcp source at ${dir} is missing src/server.ts or package.json (check HONESTY_MCP_DIR)`
+  );
+  const codeExecPath = path.join(dir, 'src/lib/codeExec.ts');
+  assert.ok(
+    existsSync(codeExecPath),
+    `Incompatible honesty-mcp source at ${dir}: missing src/lib/codeExec.ts (update checkout or set HONESTY_MCP_DIR)`
+  );
+  return codeExecPath;
+}
 
 /**
  * Whether honesty-mcp runs caller code when its environment variable is not set: its own
  * isCodeExecEnabled, called with an empty environment, from its source (Node strips the types).
  */
 async function codeExecByDefault(dir) {
-  const { isCodeExecEnabled } = await import(pathToFileURL(path.join(dir, 'src/lib/codeExec.ts')).href);
+  const codeExecPath = assertCompatibleMcpDir(dir);
+  const { isCodeExecEnabled } = await import(pathToFileURL(codeExecPath).href);
   const on = isCodeExecEnabled({});
   assert.equal(typeof on, 'boolean', 'isCodeExecEnabled({}) returns a boolean');
   return on;
 }
-const MCP_CODE_EXEC_DEFAULT = MCP_DIR ? await codeExecByDefault(MCP_DIR) : undefined;
+const MCP_COMPATIBLE = Boolean(
+  MCP_DIR &&
+  existsSync(path.join(MCP_DIR, 'src/server.ts')) &&
+  existsSync(path.join(MCP_DIR, 'package.json')) &&
+  existsSync(path.join(MCP_DIR, 'src/lib/codeExec.ts'))
+);
+const MCP_CODE_EXEC_DEFAULT = MCP_COMPATIBLE ? await codeExecByDefault(MCP_DIR) : undefined;
 
 /** What the honesty-mcp source says it registers and which of our kits it wraps. */
 function mcpFacts(dir = MCP_DIR, codeExecOn = MCP_CODE_EXEC_DEFAULT) {
@@ -95,12 +113,15 @@ function buildScratch() {
   const out = mkdtempSync(path.join(tmpdir(), 'honesty-kits-claims-'));
   try {
     execFileSync(process.execPath, ['tools/build.mjs'], { cwd: root, stdio: 'pipe', env: { ...process.env, HONESTY_KITS_OUT: out } });
-    return readFileSync(path.join(out, 'index.html'), 'utf8');
+    return {
+      html: readFileSync(path.join(out, 'index.html'), 'utf8'),
+      llms: readFileSync(path.join(out, 'llms.txt'), 'utf8'),
+    };
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
 }
-const built = buildScratch();
+const { html: built, llms: builtLlms } = buildScratch();
 const jsonLd = JSON.parse(built.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
 /** Every file whose sentences the public can read, as [name, text]. */
@@ -110,6 +131,7 @@ const SURFACES = [
   ['built index.html (visible text)', htmlText(built)],
   ['built JSON-LD description', jsonLd.description],
   ['built og:description', metaContent(built, 'property', 'og:description')],
+  ['built llms.txt', builtLlms],
   ['app.mjs', read('app.mjs')],
   ['demos.mjs (comments and kit copy)', read('demos.mjs')],
 ];
@@ -169,7 +191,7 @@ function expectedCount(kind) {
     const list = read('tools/build.mjs').match(/for \(const file of \[([^\]]*\.mjs[^\]]*)\]\) copyFileSync/)?.[1] ?? '';
     return (list.match(/\.mjs/g) ?? []).length;
   }
-  if (!MCP_DIR) return undefined; // cannot be checked without the honesty-mcp source
+  if (!MCP_COMPATIBLE) return undefined; // cannot be checked without a compatible honesty-mcp source
   const facts = mcpFacts();
   if (kind === 'mcp-wrapped') return facts.kitsInDeps.length;
   if (kind === 'mcp-default') return facts.kitsByDefault.length;
@@ -218,6 +240,7 @@ test('the README states the kit count and the honesty-mcp relationship in the ex
 });
 
 test('honesty-mcp: the "tools for N of the kits" numbers match its source', { skip: mcpSkip }, () => {
+  assertCompatibleMcpDir(MCP_DIR);
   const facts = mcpFacts();
   assert.deepEqual(facts.kitsInSource, facts.kitsInDeps, 'the kits its tools import match its dependencies');
   const wrapped = facts.kitsInDeps.length;
@@ -402,17 +425,26 @@ test('the wording checks catch what they are meant to catch', () => {
   assert.ok(countProblems('x', `It has ${KITS.length + 1} kits.`).length === 1);
   assert.ok(countProblems('x', `It has ${KITS.length} packages.`).length === 1);
   assert.ok(countProblems('x', 'Pick from 7777 examples.').length === 1);
-  if (MCP_DIR) assert.ok(countProblems('x', 'honesty-mcp has tools for ten of them.').length === 1, 'a pronoun count is checked');
+  if (MCP_COMPATIBLE) assert.ok(countProblems('x', 'honesty-mcp has tools for ten of them.').length === 1, 'a pronoun count is checked');
   assert.ok(countProblems('x', 'It is a thing, and there are ten of them.').length === 1, 'a pronoun count with no context is unplaced');
   assert.ok(countProblems('x', 'The page has seven ES modules.').length === 1, 'an ES module count is checked');
   assert.ok(countProblems('x', 'There are twelve of something.').length === 1, 'an unplaced spelled-out number fails');
   assert.deepEqual(countProblems('x', `Try all ${KITS.length} kits and ${KITS.length + 1} packages and ${EXAMPLES} examples.`), []);
+  const incompatible = mkdtempSync(path.join(tmpdir(), 'honesty-mcp-incompat-'));
+  try {
+    cpSync(path.join(root, 'package.json'), path.join(incompatible, 'package.json'));
+    execFileSync(process.execPath, ['-e', 'const fs=require("node:fs"),p=process.argv[1];fs.mkdirSync(p+"/src",{recursive:true});fs.writeFileSync(p+"/src/server.ts","// stub\\n");', incompatible]);
+    assert.throws(() => assertCompatibleMcpDir(incompatible), /Incompatible honesty-mcp source/);
+  } finally {
+    rmSync(incompatible, { recursive: true, force: true });
+  }
 });
 
 // R6: the default kit count comes from honesty-mcp's own default, isCodeExecEnabled({}), not
 // only from the guard in a tool file. A copy of its source with the default flipped shows the
 // count would change, so the README's default number would then fail the test above.
 test('honesty-mcp: the default kit count follows its code-execution default, not only the registration guard', { skip: mcpSkip }, async () => {
+  assertCompatibleMcpDir(MCP_DIR);
   assert.equal(MCP_CODE_EXEC_DEFAULT, false, 'honesty-mcp ships with code execution off when the variable is unset');
   const stated = ['README.md', 'src/page.html'].flatMap((name) => countClaims(SURFACES.find(([n]) => n === name)[1]).filter((c) => c.kind === 'mcp-default'));
   assert.ok(stated.length > 0, 'the README and the page state the default number');

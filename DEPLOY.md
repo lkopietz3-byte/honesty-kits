@@ -1,8 +1,11 @@
 # Deploying the playground
 
-## Deploy equals merge to main
+## Canonical Vercel release vs GitHub Pages mirror
 
-The canonical live site is https://honestykits.com/. Vercel builds it at the domain root from `vercel.json` (`node tools/build.mjs` -> `dist/`) with the same strict Content-Security-Policy and security headers, and `.github/workflows/pages.yml` runs the same build and verification pipeline on pushes to `main`. Treat a merge to `main` as a deploy. Only a maintainer merges to `main`.
+The canonical live site is https://honestykits.com/. Git auto-deployments are disabled in `vercel.json` (`"git": { "deploymentEnabled": false }`) so merging or pushing a branch does not deploy `honestykits.com` automatically. Instead:
+
+- **Canonical production (`https://honestykits.com/`):** Deployed explicitly by the maintainer from a clean, pushed commit using `~/bin/vercel-safe-deploy`. During the Vercel build, `vercel.json` runs `npm ci --no-audit`, `npm audit signatures`, `npm test`, and `node tools/build.mjs` -> `dist/` with strict Content-Security-Policy and security headers.
+- **GitHub Pages mirror:** `.github/workflows/pages.yml` runs the same four verification steps and publishes the GitHub Pages mirror on pushes to `main`. Only a maintainer merges to `main` or runs `~/bin/vercel-safe-deploy`.
 
 ## What is tested before it ships
 
@@ -52,4 +55,4 @@ Preparing a branch, running tests, and writing docs are fine.
 
 ## Rolling back
 
-Reverting a bad deploy means a new merge to `main` (or re-running `pages.yml` on a known-good commit), which is another deploy and needs the same maintainer approval. If a workflow run fails before the deploy step, the previous site stays live.
+Rolling back the canonical site (`https://honestykits.com/`) requires checking out the known-good commit and running an authorized `~/bin/vercel-safe-deploy --rollback` (or promoting the prior verified Vercel deployment), because `vercel.json` disables Git auto-deployments. Reverting on `main` (or re-running `pages.yml` on a known-good commit) updates the GitHub Pages mirror separately and needs the same maintainer approval. If a build gate fails before publishing, the previous site stays live.
