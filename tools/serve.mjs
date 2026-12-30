@@ -67,7 +67,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': TYPES[path.extname(target)] ?? 'application/octet-stream', 'content-length': body.length, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' });
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch {
-    send(res, 404, 'not found');
+    try {
+      const notFound = await readFile(path.join(root, '404.html'));
+      res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'content-length': notFound.length, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : notFound);
+    } catch {
+      send(res, 404, 'not found');
+    }
   }
 });
 server.listen(port, '127.0.0.1', () => {

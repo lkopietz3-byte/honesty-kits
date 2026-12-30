@@ -115,3 +115,25 @@ test('focus rings contrast with the desk and selected controls in both themes', 
     }
   }
 });
+
+test('apple-touch-icon and branded 404 page are built with strict CSP', () => {
+  assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon\.png">/);
+  assert.deepEqual(
+    readFileSync(new URL('apple-touch-icon.png', dist)),
+    readFileSync(new URL('static/apple-touch-icon.png', root)),
+    'dist/apple-touch-icon.png matches static source',
+  );
+  const notFound = readFileSync(new URL('404.html', dist), 'utf8');
+  assert.match(notFound, /<title>Page not found \| Honesty Kits<\/title>/);
+  assert.match(notFound, /<meta name="robots" content="noindex">/);
+  const csp404 = notFound.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];
+  assert.ok(csp404, '404 CSP meta present');
+  for (const rule of ["default-src 'none'", "script-src 'self'", "font-src 'self'", "connect-src 'none'", "form-action 'none'"]) {
+    assert.ok(csp404.includes(rule), `404 CSP has ${rule}`);
+  }
+  assert.match(notFound, /<svg aria-hidden="true" width="24" height="24"/);
+  assert.match(notFound, /href="https:\/\/honestykits\.com\/"/);
+  assert.match(notFound, /mailto:hello@honestykits\.com/);
+  assert.ok(!notFound.includes('href="/"'), '404 home links point to canonical https://honestykits.com/ so GitHub Pages subpath 404s do not break');
+  assert.ok(!notFound.includes('fonts.googleapis.com') && !notFound.includes('fonts.gstatic.com'), '404 fonts are local');
+});

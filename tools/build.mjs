@@ -95,6 +95,7 @@ ${preload}
 <meta name="twitter:description" content="Catch the numbers, citations and accuracy claims your AI can't back up. Free, open-source checks that run in your browser.">
 <meta name="twitter:image" content="https://honestykits.com/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="canonical" href="https://honestykits.com/">
 <script type="application/ld+json">${jsonLd}</script>
 <style>${fontCss}</style>
@@ -108,8 +109,102 @@ ${bodyPart}
 </html>
 `;
 writeFileSync(new URL('index.html', out), html);
+const brandIconSvg = readFileSync(new URL('static/favicon.svg', root), 'utf8')
+  .replace('<svg ', '<svg aria-hidden="true" width="24" height="24" ');
+const fontCssRoot = fontCss.replaceAll('url(fonts/', 'url(/fonts/');
+const fontPreloadRoot = fonts.map((file) => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n');
+const notFoundHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta name="robots" content="noindex">
+${fontPreloadRoot}
+<title>Page not found | Honesty Kits</title>
+<meta name="description" content="The requested page was not found on Honesty Kits.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>${fontCssRoot}</style>
+<style>
+:root {
+  color-scheme: light;
+  --desk: #edf2f7;
+  --paper: #fcfdff;
+  --inset: #f1f5fa;
+  --ink: #172a40;
+  --muted: #475a70;
+  --hairline: #d0dbe7;
+  --edge: #bac9d9;
+  --accent: #244f7d;
+  --focus: #215bb7;
+  --shadow: #253f6110;
+  --sans: "Instrument Sans", "Instrument Sans Fallback", Arial, sans-serif;
+  --serif: "Source Serif 4", "Source Serif 4 Fallback", Georgia, serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --desk: #111b29;
+    --paper: #192638;
+    --inset: #202f43;
+    --ink: #edf3fb;
+    --muted: #b4c3d6;
+    --hairline: #394b62;
+    --edge: #536980;
+    --accent: #adcef5;
+    --focus: #a0caff;
+    --shadow: #060d1880;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--desk); color: var(--ink); font: 15px/1.55 var(--sans); }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.top { border-bottom: 1px solid var(--edge); }
+.wrap { width: min(760px, calc(100% - 40px)); margin-inline: auto; }
+.top .wrap { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); text-decoration: none; }
+.brand svg { width: 24px; height: 24px; display: block; flex: none; }
+main { flex: 1; display: grid; place-items: center; padding: 48px 0; }
+.card { background: var(--paper); border: 1px solid var(--hairline); border-radius: 14px; padding: clamp(24px, 5vw, 40px); box-shadow: 0 10px 30px var(--shadow); }
+.code { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0 0 12px; font: 600 clamp(26px, 4vw, 34px)/1.18 var(--serif); letter-spacing: -0.015em; }
+p { margin: 0 0 22px; color: var(--muted); max-width: 54ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); font-weight: 600; text-decoration: none; }
+.btn:hover { opacity: 0.92; }
+.link { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="${site}">${brandIconSvg}<span>Honesty Kits</span></a>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section class="card" aria-labelledby="not-found-title">
+      <p class="code">Error 404</p>
+      <h1 id="not-found-title">Page not found.</h1>
+      <p>That address does not exist on Honesty Kits. Return to the interactive playground to run any check in your browser, or send a note if a link brought you here.</p>
+      <div class="actions">
+        <a class="btn" href="${site}">Open Honesty Kits</a>
+        <a class="link" href="mailto:hello@honestykits.com">hello@honestykits.com</a>
+        <a class="link" href="https://github.com/lkopietz3-byte/honesty-kits">GitHub</a>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
+`;
+writeFileSync(new URL('404.html', out), notFoundHtml);
 for (const file of ['app.mjs', 'demos.mjs', 'viz.mjs']) copyFileSync(new URL(file, root), new URL(file, out));
-for (const file of ['og.png', 'favicon.svg']) copyFileSync(new URL(`static/${file}`, root), new URL(file, out));
+for (const file of ['og.png', 'favicon.svg', 'apple-touch-icon.png']) copyFileSync(new URL(`static/${file}`, root), new URL(file, out));
 mkdirSync(new URL('.well-known/', out), { recursive: true });
 copyFileSync(new URL('static/.well-known/security.txt', root), new URL('.well-known/security.txt', out));
 writeFileSync(new URL('.nojekyll', out), '');
@@ -134,4 +229,4 @@ const llmsLines = [
   '',
 ];
 writeFileSync(new URL('llms.txt', out), llmsLines.join('\n'));
-console.log(`built dist/ (index.html, app.mjs, demos.mjs, viz.mjs, ${KITS.length} kits, fonts, robots.txt, sitemap.xml, llms.txt, security.txt)`);
+console.log(`built dist/ (index.html, 404.html, app.mjs, demos.mjs, viz.mjs, ${KITS.length} kits, fonts, robots.txt, sitemap.xml, llms.txt, security.txt)`);
